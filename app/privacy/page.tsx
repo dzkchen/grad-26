@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — Class of 2026",
@@ -7,7 +9,9 @@ export const metadata: Metadata = {
     "How Fraser Grads '26 collects, stores, and handles your data.",
 };
 
-export default function PrivacyPage() {
+async function PrivacyContent() {
+  await requireUser();
+
   return (
     <div className="jf-legal">
       <div className="jf-legal-wrap">
@@ -114,5 +118,19 @@ export default function PrivacyPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PrivacyPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-2xl px-4 py-16 text-sm text-zinc-500">
+          Loading...
+        </div>
+      }
+    >
+      <PrivacyContent />
+    </Suspense>
   );
 }

@@ -1,13 +1,29 @@
 import { getDirectoryPage } from "@/lib/data/directory";
+import { auth } from "@/lib/auth";
 import { GoApiConnectionError, GoApiError, toPublicMessage } from "@/lib/go-client";
-import { checkRateLimit, clientIpFromHeaders } from "@/lib/rate-limit";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const DIRECTORY_LIMIT = { limit: 60, windowMs: 60_000 };
 
 export async function GET(request: Request) {
+  const session = await auth();
+  const userEmail = session?.user?.email;
+
+  if (!session?.user?.id || !userEmail) {
+    return Response.json(
+      {
+        error: {
+          code: "unauthorized",
+          message: "You need to sign in before trying again.",
+        },
+      },
+      { status: 401 },
+    );
+  }
+
   const rateLimit = checkRateLimit(
     "directory",
-    clientIpFromHeaders(request.headers),
+    userEmail.toLowerCase(),
     DIRECTORY_LIMIT,
   );
   if (!rateLimit.allowed) {

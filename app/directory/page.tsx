@@ -1,4 +1,7 @@
+import { Suspense } from "react";
 import { DirectoryClient } from "@/components/DirectoryClient";
+import { DirectoryGridSkeleton } from "@/components/loading";
+import { requireUser } from "@/lib/auth";
 import { getDirectoryPage } from "@/lib/data/directory";
 
 export const metadata = {
@@ -8,9 +11,18 @@ export const metadata = {
   robots: { index: false },
 };
 
-export default async function DirectoryPage() {
+async function DirectoryContent() {
+  await requireUser();
   const { entries, nextCursor } = await getDirectoryPage();
   return (
     <DirectoryClient initialEntries={entries} initialCursor={nextCursor} />
+  );
+}
+
+export default function DirectoryPage() {
+  return (
+    <Suspense fallback={<DirectoryGridSkeleton />}>
+      <DirectoryContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { HeroBackground } from "@/components/HeroBackground";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Class of 2026 — Fraser",
@@ -8,7 +10,9 @@ export const metadata: Metadata = {
     "The Fraser Class of 2026 grad site — browse the directory, see class stats, and take the senior survey.",
 };
 
-export default function Home() {
+async function HomeContent() {
+  await requireUser();
+
   return (
     <div className="jf-home">
       <section className="jf-hero">
@@ -207,5 +211,19 @@ export default function Home() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-2xl px-4 py-16 text-sm text-zinc-500">
+          Loading...
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

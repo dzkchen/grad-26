@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Terms of Service — Class of 2026",
@@ -7,7 +9,9 @@ export const metadata: Metadata = {
     "Rules for using Fraser Grads '26 — the unofficial Fraser Class of 2026 site.",
 };
 
-export default function TermsPage() {
+async function TermsContent() {
+  await requireUser();
+
   return (
     <div className="jf-legal">
       <div className="jf-legal-wrap">
@@ -99,5 +103,19 @@ export default function TermsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function TermsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-2xl px-4 py-16 text-sm text-zinc-500">
+          Loading...
+        </div>
+      }
+    >
+      <TermsContent />
+    </Suspense>
   );
 }

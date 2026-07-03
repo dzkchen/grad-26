@@ -66,7 +66,7 @@ export async function Nav() {
             <form
               action={async () => {
                 "use server";
-                await signOut({ redirectTo: "/" });
+                await signOut({ redirectTo: "/auth/sign-in" });
               }}
             >
               <button type="submit" className="jf-nav-ghost">

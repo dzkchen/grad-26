@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
+import { requireUser } from "@/lib/auth";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -29,7 +31,9 @@ const contacts = [
   },
 ];
 
-export default function AboutPage() {
+async function AboutContent() {
+  await requireUser();
+
   return (
     <div className={styles.page}>
       <header className={styles.pageHeader}>
@@ -137,5 +141,19 @@ export default function AboutPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function AboutPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-2xl px-4 py-16 text-sm text-zinc-500">
+          Loading...
+        </div>
+      }
+    >
+      <AboutContent />
+    </Suspense>
   );
 }
