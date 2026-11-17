@@ -17,8 +17,6 @@ This project was a fun way to make a project that actually matters but allows me
 
 ![Landing page alternate view](public/landing2.png)
 
-![Directory page](public/directoy.png)
-
 ![Directory expanded view](public/directory2.png)
 
 ![Survey page](public/survey.png)
